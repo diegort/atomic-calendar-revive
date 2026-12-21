@@ -86,7 +86,9 @@
 			"showTimeRemaining": "Show time remaining",
 			"showAllDayHours": "Show All Day event text",
 			"hoursOnSameLine": "Show hours on the event line",
-			"eventDateFormat": "Event date format"
+			"eventDateFormat": "Event date format",
+			"weatherEntity": "Weather entity for the daily forecast",
+			"showWeatherPrecipitation": "Show precipitation probability"
 		}
 	},
 	"calendar": {
