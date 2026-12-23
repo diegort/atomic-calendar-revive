@@ -4,6 +4,7 @@ import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import terser from '@rollup/plugin-terser';
 import typescript from '@rollup/plugin-typescript';
+import ts from 'typescript';
 
 export const basePlugins = [
 	nodeResolve(),
@@ -30,6 +31,17 @@ export const assertSelfContainedBundle = () => ({
 	},
 });
 
+// Lowers the whole bundle, dependencies included, so browsers without ES2020/ES2021 syntax can load it
+export const downlevelBundle = () => ({
+	name: 'downlevel-bundle',
+	renderChunk(code) {
+		const { outputText } = ts.transpileModule(code, {
+			compilerOptions: { target: ts.ScriptTarget.ES2019, module: ts.ModuleKind.ESNext },
+		});
+		return { code: outputText, map: null };
+	},
+});
+
 export default {
 	input: ['./src/index.ts'],
 	output: {
@@ -41,7 +53,7 @@ export default {
 	watch: {
 		clearScreen: false,
 	},
-	plugins: [...basePlugins, terser(), assertSelfContainedBundle()],
+	plugins: [...basePlugins, downlevelBundle(), terser({ ecma: 2019 }), assertSelfContainedBundle()],
 	onwarn: function (warning, handler) {
 		if (warning.code === 'THIS_IS_UNDEFINED') {
 			return;
